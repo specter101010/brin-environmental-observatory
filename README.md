@@ -67,6 +67,19 @@ npm run build
 
 Hasil build berada di `dist/`. Buka `/aqms_ng` pada host yang menyajikan aplikasi ini. Jika memakai Docker Compose seperti konfigurasi proyek ini, jalankan `docker compose up -d --build`; container akan menyajikan build produksi pada port 5173. File `.env.production` telah mengaktifkan simulasi. Setelah API/MQTT kampus tersedia, ubah `VITE_DEMO_MODE=false` di `.env.production`, pastikan `VITE_API_BASE_URL` menunjuk ke backend yang diizinkan, lalu build dan deploy ulang. Variabel `VITE_` disisipkan ke bundle saat build; jangan simpan token atau password di sana. Jangan unggah kredensial atau `.env` berisi rahasia.
 
+## GROW pada aplikasi yang sama
+
+GROW sudah digabung sebagai halaman React pada route `/grow`. Source ada di `src/grow/` dan logo serta foto ada di `public/grow/`. Styling GROW dibatasi pada `.grow-app` agar tidak mengubah halaman BRIN. `npm run build` membangun BRIN dan GROW sekaligus; keduanya dilayani dari satu container pada port 5173. GROW menggunakan data contoh bawaan proyeknya dan tidak membutuhkan backend tambahan.
+
+Setelah `docker compose up -d --build`, cek dari server:
+
+```bash
+curl -I http://localhost:5173/aqms_ng
+curl -I http://localhost:5173/grow
+```
+
+Jika `/grow` berfungsi di port 5173 tetapi `https://arc.ilkom.unsri.ac.id/grow` tidak terbuka, pengelola reverse proxy kampus perlu meneruskan path `/grow` ke port 5173 yang sama. Route React saja tidak dapat mengubah routing di depan container.
+
 ## Kredit
 
 Proyek ditampilkan sebagai kolaborasi riset **BRIN × Universitas Sriwijaya**. Pengembangan antarmuka: **Yasyir Masy'al** (Frontend Developer). Informasi anggota dan pembimbing lainnya tersedia di halaman **Tim** pada demo.

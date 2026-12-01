@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { lazy, Suspense, useEffect, useMemo, useState } from "react";
 
 import { flushSync } from "react-dom";
 
@@ -40,6 +40,7 @@ import NotFound from "./pages/NotFound";
 
 import team from "./data/team.json";
 import { demoRows as generateDemoRows } from "./data/demo";
+const GrowPage = lazy(() => import("./grow/GrowPage"));
 
 import {
 
@@ -2906,6 +2907,7 @@ export default function App() {
             <Route path="/admin" element={<Admin />} />
 
             <Route path="/aqms_ng" element={<Dashboard />} />
+            <Route path="/grow" element={<Suspense fallback={<div role="status">Memuat GROW…</div>}><GrowPage /></Suspense>} />
 
             <Route path="*" element={<NotFound />} />
 
