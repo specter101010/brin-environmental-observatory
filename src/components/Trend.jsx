@@ -1,11 +1,13 @@
 import { memo, useId, useState } from "react";
 import { motion, useReducedMotion } from "framer-motion";
-import { number, fmt, dateText } from "../utils/data";
+import { number, fmt, dateText, timestamp } from "../utils/data";
 function Trend({ rows, metric }) {
   const id = useId().replaceAll(":", "");
   const reduce = useReducedMotion();
   const [hovered, setHovered] = useState(null);
-  const data = [...rows].reverse().slice(-60);
+  const ordered = [...rows].reverse();
+  const data = ordered.length <= 60 ? ordered : Array.from({ length: 60 }, (_, i) => ordered[Math.round(i * (ordered.length - 1) / 59)]);
+  const shortDates = data.length > 0 && timestamp(data.at(-1).timestamp) - timestamp(data[0].timestamp) <= 48 * 3600000;
   const valid = data
     .map((r) => number(r[metric.key]))
     .filter((v) => v !== null);
@@ -139,7 +141,7 @@ function Trend({ rows, metric }) {
               i === 0 ? "start" : i === data.length - 1 ? "end" : "middle"
             }
           >
-            {dateText(data[i].timestamp, true)}
+            {dateText(data[i].timestamp, shortDates)}
           </text>
         ))}
         {activeRow && activeValue !== null && (

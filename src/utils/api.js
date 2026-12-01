@@ -1,4 +1,6 @@
 const env = import.meta.env;
+// Public preview stays independent of the campus API until explicitly enabled.
+export const DEMO_MODE = env.VITE_DEMO_MODE !== 'false';
 const legacy = env.VITE_API_URL?.replace(/\/api\/sensor-data\/?(?:\?.*)?$/, '');
 export const API_BASE_URL = (env.VITE_API_BASE_URL || legacy || 'https://brin-api.unsri-fasilkom.cloud').replace(/\/+$/, '');
 export const asset = path => `${import.meta.env.BASE_URL}${path.replace(/^\.?\//, '')}`;

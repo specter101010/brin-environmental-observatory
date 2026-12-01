@@ -1,9 +1,9 @@
 import { useCallback, useEffect, useState } from 'react';
 import { AuthContext } from './AuthContext';
-import { apiRequest, sessionKey } from '../utils/api';
+import { apiRequest, sessionKey, DEMO_MODE } from '../utils/api';
 export default function AuthProvider({ children }) {
   const [session, setSession] = useState(() => {
-    let token = ''; try { token = sessionStorage.getItem(sessionKey) || ''; } catch { /* optional storage */ }
+    let token = ''; try { if (!DEMO_MODE) token = sessionStorage.getItem(sessionKey) || ''; } catch { /* optional storage */ }
     return { token, user: null, loading: !!token, error: '' };
   });
   const clear = useCallback(() => {

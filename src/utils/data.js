@@ -165,28 +165,9 @@ export function airCondition(row) {
     detail: "Kategori udara belum dikirim perangkat",
   };
 }
-export const demoRows = () =>
-  Array.from({ length: 96 }, (_, i) => ({
-    id: `demo-${i}`,
-    timestamp: new Date(Date.now() - i * 15 * 60000).toISOString(),
-    co2_ppm: Math.round(420 + Math.sin(i * 0.31) * 32 + Math.cos(i * 0.8) * 8),
-    dust_ppm: +(18 + Math.sin(i * 0.24) * 3).toFixed(2),
-    nh3_ppm: +(1.2 + Math.sin(i * 0.38) * 0.4).toFixed(2),
-    suhu_dht: +(28.4 + Math.sin(i * 0.12) * 2.1).toFixed(1),
-    co_ppm: +(0.7 + Math.sin(i * 0.2) * 0.15).toFixed(2),
-    voc_value: +(
-      vocMode === "tvoc"
-        ? 128 + Math.sin(i * 0.2) * 25
-        : 92 + Math.sin(i * 0.2) * 9
-    ).toFixed(1),
-    iaq_category: "Baik",
-    wind_speed_ms: +(2.4 + Math.sin(i * 0.3) * 1.1).toFixed(1),
-    tekanan_bmp: +(1009 + Math.sin(i * 0.14) * 2).toFixed(1),
-    latitude: null,
-    longitude: null,
-  }));
-export function exportCSV(rows) {
+export function exportCSV(rows, simulated = false) {
   const keys = [
+    "jenis_data",
     "id",
     "timestamp",
     ...metrics.map((m) => m.key),
@@ -201,7 +182,7 @@ export function exportCSV(rows) {
     '"';
   const csv =
     "\uFEFF" +
-    [keys, ...rows.map((r) => keys.map((k) => r[k]))]
+    [keys, ...rows.map((r) => keys.map((k) => k === "jenis_data" ? (simulated ? "SIMULASI" : "SENSOR") : r[k]))]
       .map((r) => r.map(escape).join(","))
       .join("\r\n");
   const url = URL.createObjectURL(
@@ -209,7 +190,7 @@ export function exportCSV(rows) {
   );
   const a = document.createElement("a");
   a.href = url;
-  a.download = "brin-monitoring.csv";
+  a.download = simulated ? "brin-demo-simulasi.csv" : "brin-monitoring.csv";
   a.click();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }

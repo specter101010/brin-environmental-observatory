@@ -1,7 +1,7 @@
 import { motion, useReducedMotion } from 'framer-motion';
 import { imageSource } from '../utils/api';
 import Icon from './Icon';
-export default function Stations({ devices, onOpen, loading, error, refresh, motionEnabled = true }) {
+export default function Stations({ devices, onOpen, loading, error, refresh, demo = false, motionEnabled = true }) {
   const reduce = useReducedMotion();
   const enabled = motionEnabled && !reduce;
   return <section className="stations-section">
@@ -15,7 +15,7 @@ export default function Stations({ devices, onOpen, loading, error, refresh, mot
         transition={{ duration: .45, delay: Math.min(i * .08, .4) }} whileHover={enabled ? { y: -5 } : undefined}>
         <button className="station-open" onClick={() => onOpen(device.id)}>
           <div className="station-image"><span className="station-sequence">{String(i + 1).padStart(2, '0')}</span>
-            <span className="station-badge"><i /> Terdaftar</span>
+            <span className="station-badge"><i /> {demo ? 'Simulasi' : 'Terdaftar'}</span>
             <img src={imageSource(device.image || 'assets/aqms-device.svg')} alt={`Perangkat ${device.name}`} loading="lazy" />
             <span className="station-image-grid" /></div>
           <div className="station-copy"><span className="eyebrow">ENVIRONMENTAL STATION · {device.deviceId}</span><h2>{device.name}</h2>

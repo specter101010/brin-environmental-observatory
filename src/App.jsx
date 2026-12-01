@@ -18,7 +18,7 @@ import AuthProvider from "./auth/AuthProvider";
 
 import { useAuth } from "./auth/AuthContext";
 
-import { asset } from "./utils/api";
+import { asset, DEMO_MODE } from "./utils/api";
 
 import { BrowserRouter, Routes, Route, Link } from "react-router-dom";
 
@@ -39,6 +39,7 @@ import useSensorData from "./components/useSensorData";
 import NotFound from "./pages/NotFound";
 
 import team from "./data/team.json";
+import { demoRows as generateDemoRows } from "./data/demo";
 
 import {
 
@@ -60,7 +61,6 @@ import {
 
   vocMode,
 
-  demoRows,
 
   exportCSV,
 
@@ -143,6 +143,7 @@ const pageInfo = {
 };
 
 function Dashboard() {
+  const demoMode = DEMO_MODE;
 
   const [page, setPage] = useState(() =>
 
@@ -171,6 +172,7 @@ function Dashboard() {
   function openDevice(id) {
 
     setDeviceKey(id);
+    setDemoQuality(null);
 
     setTablePage(1);
 
@@ -178,21 +180,25 @@ function Dashboard() {
 
     setTo("");
 
-    setDemo(false);
 
     navigate("overview");
 
   }
 
-  const [demo, setDemo] = useState(false);
-
-  const [sample, setSample] = useState([]);
+  const demo = demoMode;
+  const [sampleTick, setSampleTick] = useState(() => Date.now());
+  const sample = useMemo(() => generateDemoRows(activeDevice?.deviceId, sampleTick), [activeDevice?.deviceId, sampleTick]);
+  useEffect(() => {
+    if (!demoMode) return undefined;
+    const timer = setInterval(() => { if (!document.hidden) setSampleTick(Date.now()); }, 60000);
+    return () => clearInterval(timer);
+  }, [demoMode]);
 
   const [selected, setSelected] = useState("voc_value");
 
-  const [motionEnabled, setMotionEnabled] = useState(true);
+  const motionEnabled = true;
 
-  const [demoQuality, setDemoQuality] = useState("Baik");
+  const [demoQuality, setDemoQuality] = useState(null);
 
   const [range, setRange] = useState("24");
 
@@ -222,7 +228,7 @@ function Dashboard() {
 
     demo
 
-      ? { ...latest, iaq_category: demoQuality }
+      ? { ...latest, iaq_category: demoQuality || latest?.iaq_category }
 
       : stalePlaceholder(latest, live)
 
@@ -394,16 +400,6 @@ function Dashboard() {
 
   }
 
-  function toggleDemo() {
-
-    if (!demo) setSample(demoRows());
-
-    setDemo(!demo);
-
-    setTablePage(1);
-
-  }
-
   async function excel() {
 
     setExportError("");
@@ -419,6 +415,7 @@ function Dashboard() {
       const sheet = XLSX.utils.json_to_sheet(
 
         filtered.map((r) => ({
+          "Jenis data": demo ? "SIMULASI" : "SENSOR",
 
           ID: r.id,
 
@@ -440,7 +437,7 @@ function Dashboard() {
 
       XLSX.utils.book_append_sheet(book, sheet, demo ? "Demo" : "Data sensor");
 
-      XLSX.writeFile(book, demo ? "brin-demo.xlsx" : "brin-monitoring.xlsx");
+      XLSX.writeFile(book, demo ? "brin-demo-simulasi.xlsx" : "brin-monitoring.xlsx");
 
     } catch {
 
@@ -532,7 +529,7 @@ function Dashboard() {
 
           {demo ? "Data simulasi" : "Data sensor"} ·{" "}
 
-          {Math.min(chartRows.length, 60)} titik terakhir
+          {Math.min(chartRows.length, 60)} titik ditampilkan
 
         </span>
 
@@ -725,6 +722,7 @@ function Dashboard() {
               <div className="network-copy">
 
                 <span className="eyebrow">ENVIRONMENTAL OBSERVATORY</span>
+                {demo && <span className="eyebrow" role="status">PRATINJAU · DATA SIMULASI, BUKAN PENGUKURAN NYATA</span>}
 
                 <h2>
 
@@ -994,7 +992,7 @@ function Dashboard() {
 
                 disabled={!demo && live.loading}
 
-                onClick={() => (demo ? setSample(demoRows()) : live.refresh())}
+                onClick={() => (demo ? setSampleTick(Date.now()) : live.refresh())}
 
               >
 
@@ -1065,6 +1063,7 @@ function Dashboard() {
             <Stations
 
               devices={devices}
+              demo={demo}
 
               onOpen={openDevice}
 
@@ -2234,7 +2233,7 @@ function Dashboard() {
 
                       disabled={!filtered.length}
 
-                      onClick={() => exportCSV(filtered)}
+                      onClick={() => exportCSV(filtered, demo)}
 
                     >
 
