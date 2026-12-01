@@ -1,6 +1,6 @@
 # BRIN Environmental Observatory — AQMS Dashboard
 
-Dashboard pemantauan kualitas udara dan kondisi lingkungan berbasis sensor dan IoT. Proyek ini menyajikan data pengukuran dalam satu antarmuka untuk memantau kondisi terkini, membaca tren, menelusuri histori, dan menyiapkan data untuk analisis riset. Website menampilkan kolaborasi BRIN × Universitas Sriwijaya. s
+Dashboard pemantauan kualitas udara dan kondisi lingkungan berbasis sensor dan IoT. Proyek ini menyajikan data pengukuran dalam satu antarmuka untuk memantau kondisi terkini, membaca tren, menelusuri histori, dan menyiapkan data untuk analisis riset. Website menampilkan kolaborasi BRIN × Universitas Sriwijaya.
 
 🔗 **Demo:** https://arc.ilkom.unsri.ac.id/aqms_ng
 
